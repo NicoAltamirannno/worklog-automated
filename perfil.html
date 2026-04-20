@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mi perfil — Jira Worklog</title>
+  <link rel="stylesheet" href="estilos.css" />
+</head>
+<body>
+
+<!-- ── Header ──────────────────────────────────────── -->
+<header>
+  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+    <rect width="24" height="24" rx="5" fill="white" fill-opacity=".15"/>
+    <path d="M12 3L3 12l4 4 5-5 5 5 4-4L12 3z" fill="white"/>
+    <path d="M12 10l-3 3 3 3 3-3-3-3z" fill="white" fill-opacity=".55"/>
+  </svg>
+  <h1>Jira Worklog</h1>
+
+  <div class="nav-end">
+    <div class="avatar-wrap">
+      <button class="avatar-btn" id="avatar-btn" onclick="toggleMenu()" aria-haspopup="true" aria-expanded="false">
+        <div class="avatar">NA</div>
+        Nicolas
+        <svg class="chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="6 9 12 15 18 9"/>
+        </svg>
+      </button>
+
+      <div class="avatar-menu" id="avatar-menu" role="menu">
+        <div class="menu-user">
+          <div class="menu-name">Nicolas Altamirano</div>
+          <div class="menu-email">nicolas.altamirano@scanntech.com</div>
+        </div>
+
+        <button class="menu-item active" role="menuitem" onclick="navigate('perfil')">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/>
+          </svg>
+          Mi perfil
+        </button>
+
+        <button class="menu-item" role="menuitem" onclick="navigate('configuracion')">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"/>
+            <path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/>
+          </svg>
+          Configuración
+        </button>
+
+        <div class="menu-divider"></div>
+
+        <button class="menu-item danger" role="menuitem" onclick="navigate('salir')">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/>
+            <polyline points="16 17 21 12 16 7"/>
+            <line x1="21" y1="12" x2="9" y2="12"/>
+          </svg>
+          Cerrar sesión
+        </button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- ── Breadcrumb ───────────────────────────────────── -->
+<div class="breadcrumb-bar">
+  <ol class="breadcrumb" aria-label="Navegación">
+    <li>
+      <a href="dashboard.html">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle;margin-right:3px">
+          <path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>
+        </svg>
+        Inicio
+      </a>
+    </li>
+    <li><span class="sep">›</span></li>
+    <li><span class="current">Mi perfil</span></li>
+  </ol>
+</div>
+
+<!-- ── Page ────────────────────────────────────────── -->
+<div class="page">
+
+  <!-- Hero -->
+  <div class="profile-hero">
+    <div class="hero-body">
+      <div class="hero-avatar">NA</div>
+      <div class="hero-info">
+        <h2>Nicolas Altamirano</h2>
+        <div class="role">Desarrollador de Software — Equipo Core</div>
+        <div class="badges">
+          <span class="tag tag-blue">Scanntech</span>
+          <span class="tag tag-green">Activo</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Stats -->
+  <div class="section-card">
+    <div class="section-header">
+      <div class="section-icon">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0052cc" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/>
+        </svg>
+      </div>
+      <h3>Resumen de actividad</h3>
+    </div>
+    <div class="section-body">
+      <div class="stats-row">
+        <div class="stat-box">
+          <div class="stat-val">142</div>
+          <div class="stat-label">Horas registradas este mes</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-val">38</div>
+          <div class="stat-label">Issues trabajadas</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-val">7</div>
+          <div class="stat-label">Proyectos activos</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Info personal -->
+  <div class="section-card">
+    <div class="section-header">
+      <div class="section-icon">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0052cc" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/>
+        </svg>
+      </div>
+      <h3>Información personal</h3>
+    </div>
+    <div class="section-body">
+      <div class="info-grid">
+        <div class="info-field">
+          <label>Nombre completo</label>
+          <div class="val">Nicolas Altamirano</div>
+        </div>
+        <div class="info-field">
+          <label>Correo electrónico</label>
+          <div class="val">nicolas.altamirano@scanntech.com</div>
+        </div>
+        <div class="info-field">
+          <label>Cargo</label>
+          <div class="val">Desarrollador de Software Sr.</div>
+        </div>
+        <div class="info-field">
+          <label>Departamento</label>
+          <div class="val">Tecnología — Equipo Core</div>
+        </div>
+        <div class="info-field">
+          <label>Ubicación</label>
+          <div class="val">Montevideo, Uruguay</div>
+        </div>
+        <div class="info-field">
+          <label>Zona horaria</label>
+          <div class="val">America/Montevideo (UTC−3)</div>
+        </div>
+        <div class="info-field">
+          <label>Teléfono</label>
+          <div class="val muted">No configurado</div>
+        </div>
+        <div class="info-field">
+          <label>Miembro desde</label>
+          <div class="val">12 de marzo de 2023</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bio -->
+  <div class="section-card">
+    <div class="section-header">
+      <div class="section-icon">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0052cc" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/>
+        </svg>
+      </div>
+      <h3>Sobre mí</h3>
+    </div>
+    <div class="section-body bio-body">
+      <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.</p>
+      <p>Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.</p>
+    </div>
+  </div>
+
+  <!-- Actividad reciente -->
+  <div class="section-card">
+    <div class="section-header">
+      <div class="section-icon">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0052cc" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
+        </svg>
+      </div>
+      <h3>Actividad reciente</h3>
+    </div>
+    <div class="section-body">
+      <div class="activity-list">
+        <div class="activity-item">
+          <div class="activity-dot green"></div>
+          <div style="flex:1">
+            <div class="activity-text">Registró <strong>3h 30m</strong> en <strong>SCANN-214</strong> — Implementación de módulo de reportes</div>
+            <div class="activity-time">Hoy, 09:15</div>
+          </div>
+        </div>
+        <div class="activity-item">
+          <div class="activity-dot"></div>
+          <div style="flex:1">
+            <div class="activity-text">Registró <strong>2h</strong> en <strong>SCANN-198</strong> — Code review de PR #87</div>
+            <div class="activity-time">Ayer, 16:42</div>
+          </div>
+        </div>
+        <div class="activity-item">
+          <div class="activity-dot"></div>
+          <div style="flex:1">
+            <div class="activity-text">Registró <strong>1h 15m</strong> en <strong>PROJ-45</strong> — Daily standup y planificación de sprint</div>
+            <div class="activity-time">Ayer, 10:00</div>
+          </div>
+        </div>
+        <div class="activity-item">
+          <div class="activity-dot muted"></div>
+          <div style="flex:1">
+            <div class="activity-text">Registró <strong>4h</strong> en <strong>SCANN-187</strong> — Desarrollo de endpoint de autenticación</div>
+            <div class="activity-time">15 de abril, 14:30</div>
+          </div>
+        </div>
+        <div class="activity-item">
+          <div class="activity-dot muted"></div>
+          <div style="flex:1">
+            <div class="activity-text">Registró <strong>45m</strong> en <strong>PROJ-39</strong> — Revisión de documentación técnica</div>
+            <div class="activity-time">14 de abril, 11:20</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  function toggleMenu() {
+    const menu = document.getElementById('avatar-menu');
+    const btn  = document.getElementById('avatar-btn');
+    const open = menu.classList.toggle('open');
+    btn.setAttribute('aria-expanded', open);
+  }
+
+  function navigate(page) {
+    document.getElementById('avatar-menu').classList.remove('open');
+    document.getElementById('avatar-btn').setAttribute('aria-expanded', false);
+    if (page === 'perfil')        window.location.href = 'perfil.html';
+    if (page === 'configuracion') window.location.href = 'configuracion.html';
+  }
+
+  document.addEventListener('click', e => {
+    const wrap = document.getElementById('avatar-btn').closest('.avatar-wrap');
+    if (!wrap.contains(e.target)) {
+      document.getElementById('avatar-menu').classList.remove('open');
+      document.getElementById('avatar-btn').setAttribute('aria-expanded', false);
+    }
+  });
+</script>
+</body>
+</html>

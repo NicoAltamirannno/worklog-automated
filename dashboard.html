@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Jira Worklog</title>
+  <link rel="stylesheet" href="estilos.css" />
+</head>
+<body>
+
+<header>
+  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+    <rect width="24" height="24" rx="5" fill="white" fill-opacity=".15"/>
+    <path d="M12 3L3 12l4 4 5-5 5 5 4-4L12 3z" fill="white"/>
+    <path d="M12 10l-3 3 3 3 3-3-3-3z" fill="white" fill-opacity=".55"/>
+  </svg>
+  <h1>Jira Worklog</h1>
+  <span class="date" id="today-date"></span>
+
+  <div class="nav-end">
+    <div class="avatar-wrap">
+      <button class="avatar-btn" id="avatar-btn" onclick="toggleMenu()" aria-haspopup="true" aria-expanded="false">
+        <div class="avatar">NA</div>
+        Nicolas
+        <svg class="chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="6 9 12 15 18 9"/>
+        </svg>
+      </button>
+
+      <div class="avatar-menu" id="avatar-menu" role="menu">
+        <div class="menu-user">
+          <div class="menu-name">Nicolas Altamirano</div>
+          <div class="menu-email">nicolas.altamirano@scanntech.com</div>
+        </div>
+
+        <button class="menu-item" role="menuitem" onclick="navigate('perfil')">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/>
+            <circle cx="12" cy="7" r="4"/>
+          </svg>
+          Mi perfil
+        </button>
+
+        <button class="menu-item" role="menuitem" onclick="navigate('configuracion')">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"/>
+            <path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/>
+          </svg>
+          Configuración
+        </button>
+
+        <div class="menu-divider"></div>
+
+        <button class="menu-item danger" role="menuitem" onclick="navigate('salir')">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/>
+            <polyline points="16 17 21 12 16 7"/>
+            <line x1="21" y1="12" x2="9" y2="12"/>
+          </svg>
+          Cerrar sesión
+        </button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main
+  ondragover="onBodyDragOver(event)"
+  ondragleave="onBodyDragLeave(event)"
+  ondrop="onBodyDrop(event)"
+>
+  <!-- ── Centered conversation column ─────────────────────── -->
+  <div class="chat-column">
+    <div class="chat-area is-empty" id="chat-area">
+      <div class="chat-hero" id="chat-hero">
+        <h2>¿Qué hiciste hoy?</h2>
+        <p>Describí tu tarea o adjuntá un archivo — el sistema extrae issue, tiempo y fecha.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Input container ────────────────────────────────────── -->
+  <div class="input-container">
+    <div class="input-wrap" id="input-wrap">
+
+      <!-- File chip (shown after attach) -->
+      <div class="file-chip-area" id="file-chip-area">
+        <div class="file-chip">
+          <div class="chip-thumb" id="chip-thumb"></div>
+          <div>
+            <div class="chip-name" id="chip-name"></div>
+            <div class="chip-meta" id="chip-meta"></div>
+          </div>
+          <button class="chip-remove" title="Quitar archivo" onclick="removeFile()">✕</button>
+        </div>
+      </div>
+
+      <!-- Textarea -->
+      <textarea
+        id="worklog-input"
+        placeholder="Ej: &quot;Registrá 2 horas de la reunión en PROJ-123&quot;"
+        rows="1"
+        oninput="autoResize(this)"
+      ></textarea>
+
+      <!-- Toolbar -->
+      <div class="input-toolbar">
+
+        <label class="tool-btn" title="Adjuntar JPG, PNG o PDF">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21.44 11.05l-9.19 9.19a6 6 0 01-8.49-8.49l9.19-9.19a4 4 0 015.66 5.66L9.41 17.41a2 2 0 01-2.83-2.83l8.49-8.48"/>
+          </svg>
+          Adjuntar
+          <input type="file" id="file-input" accept=".jpg,.jpeg,.png,.pdf" onchange="onFileSelect(event)" />
+        </label>
+
+        <span class="hint-text">JPG · PNG · PDF</span>
+
+        <div class="spacer"></div>
+
+        <span class="hint-text">Enter para enviar</span>
+
+        <button class="submit-btn" id="submit-btn" onclick="handleSubmit()">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="22" y1="2" x2="11" y2="13"/>
+            <polygon points="22 2 15 22 11 13 2 9 22 2"/>
+          </svg>
+          Enviar
+        </button>
+      </div>
+    </div>
+  </div>
+</main>
+
+<script>
+  // ── Avatar menu ───────────────────────────────────────────────
+  function toggleMenu() {
+    const menu = document.getElementById('avatar-menu');
+    const btn  = document.getElementById('avatar-btn');
+    const open = menu.classList.toggle('open');
+    btn.setAttribute('aria-expanded', open);
+  }
+
+  function navigate(page) {
+    document.getElementById('avatar-menu').classList.remove('open');
+    document.getElementById('avatar-btn').setAttribute('aria-expanded', false);
+    if (page === 'perfil')        window.location.href = 'perfil.html';
+    if (page === 'configuracion') window.location.href = 'configuracion.html';
+  }
+
+  document.addEventListener('click', e => {
+    const wrap = document.getElementById('avatar-btn').closest('.avatar-wrap');
+    if (!wrap.contains(e.target)) {
+      document.getElementById('avatar-menu').classList.remove('open');
+      document.getElementById('avatar-btn').setAttribute('aria-expanded', false);
+    }
+  });
+
+  // ── Init ──────────────────────────────────────────────────────
+  document.getElementById('today-date').textContent =
+    new Date().toLocaleDateString('es-AR', {
+      weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'
+    });
+
+  function autoResize(el) {
+    el.style.height = 'auto';
+    el.style.height = Math.min(el.scrollHeight, 200) + 'px';
+  }
+
+  // Enter sends; Shift+Enter inserts newline
+  document.getElementById('worklog-input').addEventListener('keydown', e => {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      handleSubmit();
+    }
+  });
+
+  // ── File handling ─────────────────────────────────────────────
+  let selectedFile = null;
+  const ACCEPTED  = ['image/jpeg', 'image/png', 'application/pdf'];
+  const TYPE_ICON = { 'image/jpeg': '🖼️', 'image/png': '🖼️', 'application/pdf': '📄' };
+
+  function fmtBytes(b) {
+    if (b < 1024)    return b + ' B';
+    if (b < 1048576) return (b / 1024).toFixed(1) + ' KB';
+    return (b / 1048576).toFixed(1) + ' MB';
+  }
+
+  function onFileSelect(e) {
+    const f = e.target.files[0];
+    if (f) attachFile(f);
+  }
+
+  function attachFile(file) {
+    if (!ACCEPTED.includes(file.type)) {
+      addBotText('Tipo de archivo no soportado. Podés adjuntar <strong>JPG, PNG o PDF</strong>.');
+      return;
+    }
+    if (file.size > 10 * 1024 * 1024) {
+      addBotText('El archivo supera el límite de <strong>10 MB</strong>.');
+      return;
+    }
+
+    selectedFile = file;
+
+    const thumb = document.getElementById('chip-thumb');
+    if (file.type.startsWith('image/')) {
+      const reader = new FileReader();
+      reader.onload = ev => { thumb.innerHTML = `<img src="${ev.target.result}" alt="">`; };
+      reader.readAsDataURL(file);
+    } else {
+      thumb.textContent = TYPE_ICON[file.type] ?? '📎';
+    }
+
+    document.getElementById('chip-name').textContent = file.name;
+    document.getElementById('chip-meta').textContent =
+      file.type.split('/')[1].toUpperCase() + ' · ' + fmtBytes(file.size);
+    document.getElementById('file-chip-area').classList.add('visible');
+  }
+
+  function removeFile() {
+    selectedFile = null;
+    document.getElementById('file-input').value = '';
+    document.getElementById('file-chip-area').classList.remove('visible');
+  }
+
+  function onBodyDragOver(e) {
+    e.preventDefault();
+    document.getElementById('input-wrap').classList.add('dragover');
+  }
+  function onBodyDragLeave(e) {
+    if (!e.relatedTarget || e.relatedTarget === document.documentElement) {
+      document.getElementById('input-wrap').classList.remove('dragover');
+    }
+  }
+  function onBodyDrop(e) {
+    e.preventDefault();
+    document.getElementById('input-wrap').classList.remove('dragover');
+    const file = e.dataTransfer.files[0];
+    if (file) attachFile(file);
+  }
+
+  // ── Chat state machine ────────────────────────────────────────
+  const chatState = {
+    stage: 'idle',   // idle | awaiting_issue | confirming
+    timeStr:  null,
+    issueKey: null,
+    date:     null,
+    activity: null,
+  };
+
+  function resetState() {
+    chatState.stage    = 'idle';
+    chatState.timeStr  = null;
+    chatState.issueKey = null;
+    chatState.date     = null;
+    chatState.activity = null;
+  }
+
+  // ── Chat helpers ──────────────────────────────────────────────
+  function escHtml(s) {
+    return String(s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  function addUserMsg(text) {
+    const ca = document.getElementById('chat-area');
+    ca.classList.remove('is-empty');
+    const el = document.createElement('div');
+    el.className = 'msg msg--user';
+    el.innerHTML = `<div class="msg-bubble">${escHtml(text)}</div>`;
+    ca.appendChild(el);
+    ca.scrollTop = ca.scrollHeight;
+  }
+
+  function addTypingIndicator() {
+    const ca = document.getElementById('chat-area');
+    const el = document.createElement('div');
+    el.className = 'msg msg--bot';
+    el.innerHTML = `<div class="msg-bubble msg-typing"><span></span><span></span><span></span></div>`;
+    ca.appendChild(el);
+    ca.scrollTop = ca.scrollHeight;
+    return el;
+  }
+
+  function addBotText(html, withDelay = true) {
+    const ca = document.getElementById('chat-area');
+    const render = () => {
+      const el = document.createElement('div');
+      el.className = 'msg msg--bot';
+      el.innerHTML = `<div class="msg-bubble">${html}</div>`;
+      ca.appendChild(el);
+      ca.scrollTop = ca.scrollHeight;
+    };
+    if (withDelay) {
+      const typing = addTypingIndicator();
+      setTimeout(() => { typing.remove(); render(); }, 750);
+    } else {
+      render();
+    }
+  }
+
+  function addBotCard(html, withDelay = true) {
+    const ca = document.getElementById('chat-area');
+    const render = () => {
+      const el = document.createElement('div');
+      el.className = 'msg msg--bot';
+      el.innerHTML = html;
+      ca.appendChild(el);
+      ca.scrollTop = ca.scrollHeight;
+    };
+    if (withDelay) {
+      const typing = addTypingIndicator();
+      setTimeout(() => { typing.remove(); render(); }, 750);
+    } else {
+      render();
+    }
+  }
+
+  function clearInput() {
+    const ta = document.getElementById('worklog-input');
+    ta.value = '';
+    ta.style.height = 'auto';
+    removeFile();
+  }
+
+  // ── Submit ────────────────────────────────────────────────────
+  function handleSubmit() {
+    const text = document.getElementById('worklog-input').value.trim();
+    if (!text && !selectedFile) return;
+
+    const display = text || (selectedFile ? selectedFile.name : '');
+    addUserMsg(display);
+    clearInput();
+
+    if (chatState.stage === 'confirming') {
+      // User typed while a confirm card was pending — treat as new intent
+      document.querySelectorAll('.btn-confirm, .btn-cancel').forEach(b => b.disabled = true);
+      resetState();
+    }
+
+    if (chatState.stage === 'awaiting_issue') {
+      processIssueInput(text);
+    } else if (text) {
+      processIntent(text);
+    } else if (selectedFile) {
+      processFileOnly();
+    }
+  }
+
+  // ── Parsers ───────────────────────────────────────────────────
+  const TIME_RE  = /\b(\d+(?:[.,]\d+)?)\s*(hora(?:s)?|hr?s?|h\b|minutos?|mins?|m\b)/gi;
+  const ISSUE_RE = /\b([A-Z][A-Z0-9]+-\d+)\b/g;
+  const DATE_MAP = {
+    hoy: 0, ayer: -1, anteayer: -2,
+    lunes: 1, martes: 2, 'miércoles': 3, miercoles: 3,
+    jueves: 4, viernes: 5, 'sábado': 6, sabado: 6, domingo: 0,
+  };
+
+  function parseTime(num, unit) {
+    const n = parseFloat(num.replace(',', '.'));
+    const u = unit.toLowerCase();
+    if (u.startsWith('h')) {
+      const h = Math.floor(n), m = Math.round((n % 1) * 60);
+      return m ? `${h}h ${m}m` : `${h}h`;
+    }
+    return `${Math.round(n)}m`;
+  }
+
+  function resolveDate(text) {
+    const today = new Date();
+    const lower = text.toLowerCase();
+    for (const [word, offset] of Object.entries(DATE_MAP)) {
+      if (lower.includes(word)) {
+        if (offset <= 0) {
+          const d = new Date(today);
+          d.setDate(d.getDate() + offset);
+          return d.toLocaleDateString('es-AR', { weekday: 'long', day: 'numeric', month: 'long' });
+        }
+        const d = new Date(today);
+        while (d.getDay() !== offset % 7) d.setDate(d.getDate() - 1);
+        return d.toLocaleDateString('es-AR', { weekday: 'long', day: 'numeric', month: 'long' });
+      }
+    }
+    return today.toLocaleDateString('es-AR', { weekday: 'long', day: 'numeric', month: 'long' });
+  }
+
+  function guessActivity(text) {
+    const t = text.toLowerCase();
+    if (/daily|standup/.test(t))                 return 'Daily standup';
+    if (/reuni[oó]n|meeting|call/.test(t))       return 'Reunión';
+    if (/review|revisión|pull request/.test(t))  return 'Code review';
+    if (/deploy|release|despliegue/.test(t))     return 'Deploy / Release';
+    if (/bug|fix|hotfix/.test(t))                return 'Fix de bug';
+    if (/desarrollo|develop|implementa/.test(t)) return 'Desarrollo';
+    if (/doc(umentaci[oó]n)?|docs/.test(t))      return 'Documentación';
+    if (/test|prueba|qa/.test(t))                return 'QA / Testing';
+    return 'Tarea general';
+  }
+
+  // ── Intent processing ─────────────────────────────────────────
+  function processIntent(text) {
+    const timeMatches = [...text.matchAll(TIME_RE)];
+    const jiraTime = timeMatches.length
+      ? timeMatches.map(m => parseTime(m[1], m[2])).join(' ')
+      : null;
+    const issueKey = [...text.matchAll(ISSUE_RE)][0]?.[1] ?? null;
+
+    if (!jiraTime) {
+      addBotText('No pude detectar una duración. Probá con <strong>"2 horas"</strong>, <strong>"45 minutos"</strong> o <strong>"1h 30m"</strong>.');
+      return;
+    }
+
+    chatState.timeStr  = jiraTime;
+    chatState.date     = resolveDate(text);
+    chatState.activity = guessActivity(text);
+
+    if (!issueKey) {
+      chatState.stage = 'awaiting_issue';
+      addBotText(
+        `Anotado — <strong>${escHtml(jiraTime)}</strong> de <em>${escHtml(chatState.activity)}</em> el ${escHtml(chatState.date)}.<br><br>` +
+        `¿En qué issue de Jira lo registramos? <span style="color:var(--muted);font-size:12px;">(ej: PROJ-123)</span>`
+      );
+      return;
+    }
+
+    chatState.issueKey = issueKey;
+    chatState.stage    = 'confirming';
+    showConfirmCard();
+  }
+
+  function processIssueInput(text) {
+    const upper    = text.trim().toUpperCase();
+    const issueKey = [...text.matchAll(ISSUE_RE)][0]?.[1]
+      ?? (/^[A-Z][A-Z0-9]+-\d+$/.test(upper) ? upper : null);
+
+    if (!issueKey) {
+      addBotText('Ese key no es válido. Necesito el formato <strong>PROJ-123</strong> (letras, guión y número).');
+      return;
+    }
+
+    chatState.issueKey = issueKey;
+    chatState.stage    = 'confirming';
+    showConfirmCard();
+  }
+
+  const FILE_MOCKS = {
+    'application/pdf': { issueKey: 'PROJ-42',   timeStr: '3h 30m', activity: 'Desarrollo de feature' },
+    'image/png':       { issueKey: 'SCANN-118',  timeStr: '2h',     activity: 'Code review' },
+    'image/jpeg':      { issueKey: null,          timeStr: null,     activity: null },
+  };
+
+  function processFileOnly() {
+    const mock = FILE_MOCKS[selectedFile.type] ?? FILE_MOCKS['image/jpeg'];
+    if (!mock.timeStr) {
+      addBotText('No pude extraer datos del archivo. Verificá que contenga referencias a issues y duraciones, o describí la tarea con texto.');
+      return;
+    }
+    chatState.timeStr  = mock.timeStr;
+    chatState.issueKey = mock.issueKey;
+    chatState.date     = new Date().toLocaleDateString('es-AR', { weekday: 'long', day: 'numeric', month: 'long' });
+    chatState.activity = mock.activity;
+    chatState.stage    = 'confirming';
+    showConfirmCard();
+  }
+
+  // ── Confirm card ──────────────────────────────────────────────
+  function showConfirmCard() {
+    const { timeStr, issueKey, date, activity } = chatState;
+    const card = `
+      <div class="confirm-card">
+        <div class="confirm-card-header">Listo para registrar</div>
+        <div class="confirm-card-fields">
+          <div class="field-row">
+            <span class="field-label">Issue</span>
+            <span class="field-value"><span class="badge">${escHtml(issueKey)}</span></span>
+          </div>
+          <div class="field-row">
+            <span class="field-label">Tiempo</span>
+            <span class="field-value"><span class="badge green">${escHtml(timeStr)}</span></span>
+          </div>
+          <div class="field-row">
+            <span class="field-label">Fecha</span>
+            <span class="field-value">${escHtml(date)}</span>
+          </div>
+          <div class="field-row">
+            <span class="field-label">Actividad</span>
+            <span class="field-value">${escHtml(activity)}</span>
+          </div>
+        </div>
+        <div class="confirm-actions">
+          <button class="btn-confirm" onclick="confirmWorklog()">✓ Confirmar</button>
+          <button class="btn-cancel"  onclick="cancelWorklog()">Cancelar</button>
+        </div>
+      </div>`;
+    addBotCard(card);
+  }
+
+  function confirmWorklog() {
+    document.querySelectorAll('.btn-confirm, .btn-cancel').forEach(b => b.disabled = true);
+    const confirmBtn = document.querySelector('.btn-confirm:not([disabled])') || document.querySelector('.btn-confirm');
+    if (confirmBtn) confirmBtn.innerHTML = '<span class="spinner"></span>';
+
+    const { issueKey, timeStr, date } = chatState;
+    setTimeout(() => {
+      addBotText(
+        `✅ Registré <strong>${escHtml(timeStr)}</strong> en <strong>${escHtml(issueKey)}</strong> para el ${escHtml(date)}.`,
+        false
+      );
+      resetState();
+      setTimeout(() => addBotText('¿Querés registrar algo más?', false), 400);
+    }, 900);
+  }
+
+  function cancelWorklog() {
+    resetState();
+    addBotText('Cancelado. Podés escribirme otra tarea cuando quieras.', false);
+  }
+</script>
+</body>
+</html>
